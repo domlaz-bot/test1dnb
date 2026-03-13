@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préparation CRPE - Technologie : Sujet DNB Piscine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        crpe: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styles personnalisés pour l'accessibilité et les animations */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .selected-item { box-shadow: 0 0 0 3px #3b82f6; outline: none; }
+        .draggable-item { cursor: pointer; transition: all 0.2s; }
+        .draggable-item:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .zone-active { border-color: #3b82f6; background-color: #eff6ff; }
+        .drag-over { border-color: #3b82f6 !important; background-color: #eff6ff !important; border-style: solid !important; }
+        .disabled-interaction { pointer-events: none; opacity: 0.8; }
+        
+        /* Styles spécifiques pour les radios du tableau */
+        input[type="radio"] { accent-color: #2563eb; width: 1.25rem; height: 1.25rem; cursor: pointer; }
+        input[type="radio"]:disabled { cursor: not-allowed; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-crpe-800 text-white p-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Préparation CRPE : Technologie</h1>
+                <p class="text-crpe-200 mt-1 text-sm">Sujet adapté du DNB 2017 - L'installation technique d'une piscine</p>
+            </div>
+            <div class="hidden sm:block text-right">
+                <span class="bg-crpe-700 text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Master MEEF</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Progress Bar -->
+        <div class="mb-8" id="progress-container">
+            <div class="flex justify-between text-sm font-medium text-crpe-800 mb-2">
+                <span id="progress-text">Question 1 sur 4</span>
+                <span id="score-text">Score : 0/0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-crpe-600 h-2.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+            </div>
+        </div>
+
+        <!-- App Container -->
+        <div id="app-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative min-h-[400px]">
+            <!-- Content will be injected here via JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-slate-500 text-sm">
+        <p>Conçu pour l'entraînement au CRPE - Épreuve de sciences et technologie.</p>
+    </footer>
+
+    <!-- Templates & Logic -->
+    <script>
+        // --- DATA ---
+        const quizData = [
+            {
+                id: 1,
+                type: "association",
+                title: "Question 1 : Les fonctions techniques",
+                context: "Principe de base : L'eau chargée des impuretés flottant à la surface est recueillie dans un skimmer. Celles tombées au fond sont collectées dans une bonde. L'eau filtrée peut être réchauffée par un radiateur. C'est une pompe qui assure la circulation de l'eau.",
+                question: "Associez chaque fonction technique au(x) composant(s) correspondant(s).",
+                instruction: "Sélectionnez un composant en gris, puis cliquez sur la zone pointillée correspondante pour l'y placer.",
+                draggables: [
+                    { id: "d1", text: "Skimmer et bonde" },
+                    { id: "d2", text: "Radiateur" },
+                    { id: "d3", text: "Pompe de circulation" }
+                ],
+                dropzones: [
+                    { id: "z1", text: "Recueillir les impuretés", expected: "d1" },
+                    { id: "z2", text: "Chauffer l'eau", expected: "d2" },
+                    { id: "z3", text: "Assurer la circulation de l'eau", expected: "d3" }
+                ],
+                hint: "Le skimmer est un « piège » de surface. Lisez bien le texte de contexte fourni, chaque solution y est associée à son verbe d'action.",
+                feedback: {
+                    correct: "Le skimmer et la bonde recueillent les impuretés. Le radiateur chauffe l'eau. La pompe assure la circulation.",
+                    didactic: "Point CRPE : Au cycle 3 et 4, identifier les fonctions techniques (à quoi ça sert ?) et les solutions techniques (avec quoi ?) est une compétence centrale de la thématique « Matériaux et objets techniques ». L'élève doit savoir extraire ces informations d'un texte descriptif."
+                }
+            },
+            {
+                id: 3,
+                type: "association",
+                title: "Question 2 : Chaîne d'information du système de sécurité",
+                context: "Le système d'alarme 'Aquaplouf' se déclenche lors d'une chute. Il possède un capteur d'ondes, une télécommande, un microprocesseur, un circuit électronique et une sirène.",
+                question: "Reconstituez la chaîne d'INFORMATION du système Aquaplouf en associant les composants aux bonnes fonctions.",
+                instruction: "Sélectionnez un composant en gris, puis cliquez sur la zone pointillée correspondante.",
+                draggables: [
+                    { id: "d1", text: "Circuit électronique et fils" },
+                    { id: "d2", text: "Microprocesseur" },
+                    { id: "d3", text: "Télécommande et capteur d'ondes" }
+                ],
+                dropzones: [
+                    { id: "z1", text: "Fonction : Acquérir", expected: "d3" },
+                    { id: "z2", text: "Fonction : Traiter", expected: "d2" },
+                    { id: "z3", text: "Fonction : Communiquer", expected: "d1" }
+                ],
+                hint: "L'acquisition se fait toujours par des interfaces (boutons) ou des capteurs. Le traitement est le cerveau (microprocesseur).",
+                feedback: {
+                    correct: "La télécommande et le capteur acquièrent l'information. Le microprocesseur la traite. Le circuit électronique la communique (vers la chaîne d'énergie).",
+                    didactic: "Point CRPE : La description d'un système automatisé via sa chaîne d'information (Acquérir-Traiter-Communiquer) et sa chaîne d'énergie est au cœur des programmes du cycle 4. Il est fondamental de ne pas confondre les éléments des deux chaînes."
+                }
+            },
+            {
+                id: 35,
+                type: "association",
+                title: "Question 2 (suite) : Chaîne d'énergie du système de sécurité",
+                context: "Toujours pour le système d'alarme 'Aquaplouf', nous étudions sa chaîne d'énergie. L'alarme est alimentée par 4 piles alcalines. Un relais distribue cette énergie vers une sirène qui produit un son de 100 décibels.",
+                question: "Reconstituez la chaîne d'ÉNERGIE du système Aquaplouf en associant les composants aux bonnes fonctions.",
+                instruction: "Sélectionnez un composant en gris, puis cliquez sur la zone pointillée correspondante.",
+                draggables: [
+                    { id: "d1", text: "4 piles LR20" },
+                    { id: "d2", text: "Relais" },
+                    { id: "d3", text: "Sirène" },
+                    { id: "d4", text: "Aucun élément de transmission" }
+                ],
+                dropzones: [
+                    { id: "z1", text: "Fonction : Alimenter", expected: "d1" },
+                    { id: "z2", text: "Fonction : Distribuer", expected: "d2" },
+                    { id: "z3", text: "Fonction : Convertir", expected: "d3" },
+                    { id: "z4", text: "Fonction : Transmettre", expected: "d4" }
+                ],
+                hint: "Les piles sont la source d'énergie. Le relais agit comme un interrupteur commandé par la chaîne d'information. La sirène transforme l'énergie électrique en énergie acoustique (son).",
+                feedback: {
+                    correct: "Les 4 piles LR20 alimentent le circuit. Le relais distribue l'énergie. La sirène la convertit en son. L'alarme n'ayant pas de pièce mécanique en mouvement à actionner, il n'y a aucun élément de transmission.",
+                    didactic: "Point CRPE : L'essentiel à retenir : Le chemin suit toujours l'ordre Alimenter → Distribuer → Convertir → Transmettre. La chaîne d'énergie réalise l'action, tandis que la chaîne d'information lui donne les ordres."
+                }
+            },
+            {
+                id: 38,
+                type: "table_radio",
+                title: "Question 3 : Étude de l'algorigramme d'éclairage",
+                context: "D'après l'algorigramme : l'éclairage s'allume si la luminosité est INFERIEURE à 20 lux ET qu'on est au Printemps/Été. En Automne/Hiver, il ne s'allume que si c'est le Week-End (toujours si < 20 lux). Dans tous les autres cas, il s'éteint.",
+                question: "Complétez le tableau en fonction de la date du jour et de la valeur donnée par le capteur de luminosité.",
+                instruction: "Cochez Oui ou Non pour chaque ligne du tableau.",
+                rows: [
+                    { id: "r1", col1: "400 lux", col2: "Mardi 25 juillet", expected: "non" },
+                    { id: "r2", col1: "7 lux", col2: "Samedi 6 janvier", expected: "oui" },
+                    { id: "r3", col1: "10 lux", col2: "Jeudi 3 août", expected: "oui" },
+                    { id: "r4", col1: "12 lux", col2: "Mardi 9 janvier", expected: "non" },
+                    { id: "r5", col1: "50 lux", col2: "Samedi 13 janvier", expected: "non" }
+                ],
+                hint: "Suivez le cheminement logique : la première condition bloque l'allumage si la luminosité n'est pas strictement < 20 lux. Si c'est < 20 lux en hiver (ex: janvier), vérifiez s'il s'agit d'un jour de week-end.",
+                feedback: {
+                    correct: "1) 400 lux > 20 = Non. 2) 7 lux < 20 et Samedi d'hiver = Oui. 3) 10 lux < 20 et été = Oui. 4) 12 lux < 20 mais on est mardi (pas WE) = Non. 5) 50 lux > 20 = Non.",
+                    didactic: "Point CRPE : La lecture d'un algorigramme comportant des branchements conditionnels (structures Si... Alors... Sinon) imbriqués est une compétence transversale (Mathématiques / Informatique) incontournable au concours."
+                }
+            }
+        ];
+
+        // --- STATE ---
+        let state = {
+            currentQuestionIndex: 0,
+            score: 0,
+            hasAnswered: false,
+            // Pour le QCM
+            selectedOptionId: null,
+            // Pour l'Association (Click & Drop)
+            selectedDraggableId: null,
+            draggedId: null, // Mémorise l'élément en cours de glissement
+            zoneAssignments: {}, // { zoneId: draggableId }
+            // Pour le Tableau Radio
+            tableAnswers: {}, // { rowId: "oui"|"non" }
+            showHint: false
+        };
+
+        // --- DOM ELEMENTS ---
+        const container = document.getElementById('app-container');
+
+        // --- RENDER FUNCTIONS ---
+        
+        function initApp() {
+            renderQuestion();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const current = state.currentQuestionIndex + 1;
+            const total = quizData.length;
+            const percentage = (current / total) * 100;
+            
+            document.getElementById('progress-text').innerText = `Question ${current} sur ${total}`;
+            document.getElementById('score-text').innerText = `Score : ${state.score}/${state.currentQuestionIndex}`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function renderQuestion() {
+            const q = quizData[state.currentQuestionIndex];
+            state.hasAnswered = false;
+            state.selectedOptionId = null;
+            state.selectedDraggableId = null;
+            state.zoneAssignments = {};
+            state.tableAnswers = {};
+            state.showHint = false;
+
+            let interactionHTML = '';
+            if (q.type === 'mcq') {
+                interactionHTML = renderMCQ(q);
+            } else if (q.type === 'association') {
+                interactionHTML = renderAssociation(q);
+            } else if (q.type === 'table_radio') {
+                interactionHTML = renderTableRadio(q);
+            }
+
+            container.innerHTML = `
+                <div class="p-6 sm:p-8 fade-in">
+                    <h2 class="text-xl font-bold text-crpe-900 border-b-2 border-crpe-200 pb-3 mb-4">${q.title}</h2>
+                    
+                    <div class="bg-blue-50 border-l-4 border-crpe-500 p-4 mb-6 rounded-r-md text-sm sm:text-base text-slate-700 shadow-sm">
+                        <p class="italic">${q.context}</p>
+                    </div>
+                    
+                    <p class="text-lg font-semibold text-slate-800 mb-2">${q.question}</p>
+                    ${q.instruction ? `<p class="text-sm text-slate-500 mb-6 font-medium">${q.instruction}</p>` : ''}
+                    
+                    <div id="interaction-area" class="mb-8">
+                        ${interactionHTML}
+                    </div>
+
+                    <!-- Hint Section -->
+                    <div class="mb-6">
+                        <button onclick="toggleHint()" class="text-sm flex items-center text-crpe-600 hover:text-crpe-800 font-medium transition-colors">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Besoin d'un indice ?
+                        </button>
+                        <div id="hint-box" class="hidden mt-2 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-md">
+                            ${q.hint}
+                        </div>
+                    </div>
+
+                    <!-- Actions Area -->
+                    <div id="action-area" class="border-t border-slate-100 pt-6 flex justify-between items-center">
+                        <p id="error-msg" class="text-red-500 text-sm font-medium hidden">Veuillez compléter la réponse avant de valider.</p>
+                        <button id="btn-valider" onclick="validateAnswer()" class="ml-auto bg-crpe-600 hover:bg-crpe-700 text-white font-semibold py-2.5 px-6 rounded-lg shadow-sm transition-all">
+                            Valider ma réponse
+                        </button>
+                    </div>
+
+                    <!-- Feedback Area (hidden by default) -->
+                    <div id="feedback-area" class="hidden mt-6 p-5 rounded-lg border"></div>
+                </div>
+            `;
+            
+            if(q.type === 'association') {
+                document.getElementById('interaction-area').addEventListener('click', (e) => {
+                    if(!e.target.closest('.draggable-item') && !e.target.closest('.dropzone')) {
+                        clearSelection();
+                        updateAssociationUI();
+                    }
+                });
+            }
+        }
+
+        function renderMCQ(q) {
+            let html = '<div class="space-y-3">';
+            q.options.forEach(opt => {
+                html += `
+                    <button id="opt-${opt.id}" onclick="selectMCQ('${opt.id}')" class="w-full text-left p-4 rounded-lg border-2 border-slate-200 bg-white hover:border-crpe-400 hover:bg-crpe-50 transition-all focus:outline-none flex items-center">
+                        <div class="w-5 h-5 rounded-full border-2 border-slate-300 mr-3 flex-shrink-0 flex items-center justify-center radio-circle"></div>
+                        <span class="text-slate-700 font-medium leading-tight">${opt.text}</span>
+                    </button>
+                `;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderAssociation(q) {
+            let html = '<div class="mb-6"><h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Éléments à placer :</h3><div class="flex flex-wrap gap-3" id="draggables-container">';
+            q.draggables.forEach(d => {
+                html += `
+                    <div id="drag-${d.id}" draggable="true" ondragstart="handleDragStart(event, '${d.id}')" ondragend="handleDragEnd(event)" onclick="selectDraggable('${d.id}')" class="draggable-item bg-slate-100 border border-slate-300 text-slate-700 font-medium px-4 py-2 rounded-md select-none touch-manipulation">
+                        ${d.text}
+                    </div>
+                `;
+            });
+            html += '</div></div>';
+
+            html += '<div><h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Associations :</h3><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">';
+            q.dropzones.forEach(z => {
+                html += `
+                    <div class="bg-white border-2 border-slate-200 rounded-lg p-4 flex flex-col items-center text-center">
+                        <span class="text-sm font-semibold text-slate-600 mb-3">${z.text}</span>
+                        <div id="zone-${z.id}" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event, '${z.id}')" ondragleave="handleDragLeave(event, '${z.id}')" ondrop="handleDrop(event, '${z.id}')" onclick="handleZoneClick('${z.id}')" class="dropzone w-full min-h-[50px] border-2 border-dashed border-slate-300 bg-slate-50 rounded text-sm flex items-center justify-center p-2 cursor-pointer transition-colors hover:bg-slate-100 text-slate-400">
+                            Cliquez ou glissez ici
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div></div>';
+            return html;
+        }
+
+        function renderTableRadio(q) {
+            let html = `
+            <div class="overflow-x-auto shadow-sm border border-slate-300 rounded-lg">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-300">
+                            <th class="px-4 py-3 font-bold text-slate-800 border-r border-slate-300 w-1/4">Luminosité</th>
+                            <th class="px-4 py-3 font-bold text-slate-800 border-r border-slate-300 w-2/4">Date</th>
+                            <th class="px-4 py-3 font-bold text-slate-800 text-center w-1/4">Éclairage (Oui ou Non ?)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            q.rows.forEach((row, index) => {
+                const bgClass = index % 2 === 0 ? 'bg-white' : 'bg-slate-50';
+                html += `
+                    <tr id="row-${row.id}" class="${bgClass} border-b border-slate-200 hover:bg-slate-100 transition-colors">
+                        <td class="px-4 py-3 font-semibold text-slate-800 border-r border-slate-300 text-center">${row.col1}</td>
+                        <td class="px-4 py-3 font-medium text-slate-700 border-r border-slate-300 text-center">${row.col2}</td>
+                        <td class="px-4 py-3 align-middle">
+                            <div class="flex items-center justify-center space-x-6">
+                                <label class="flex items-center cursor-pointer group">
+                                    <input type="radio" name="${row.id}" value="oui" onchange="selectTableRadio('${row.id}', 'oui')" class="form-radio transition-transform group-hover:scale-110">
+                                    <span class="ml-2 text-slate-800 font-bold select-none">Oui</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer group">
+                                    <input type="radio" name="${row.id}" value="non" onchange="selectTableRadio('${row.id}', 'non')" class="form-radio transition-transform group-hover:scale-110">
+                                    <span class="ml-2 text-slate-800 font-bold select-none">Non</span>
+                                </label>
+                            </div>
+                            <!-- Espace pour le feedback visuel individuel -->
+                            <div id="row-feedback-${row.id}" class="text-center mt-1 hidden text-sm font-bold"></div>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table></div>`;
+            return html;
+        }
+
+        // --- INTERACTION LOGIC ---
+
+        function toggleHint() {
+            state.showHint = !state.showHint;
+            document.getElementById('hint-box').classList.toggle('hidden', !state.showHint);
+        }
+
+        function selectMCQ(optionId) {
+            if (state.hasAnswered) return;
+            state.selectedOptionId = optionId;
+            document.getElementById('error-msg').classList.add('hidden');
+            
+            const q = quizData[state.currentQuestionIndex];
+            q.options.forEach(opt => {
+                const btn = document.getElementById(`opt-${opt.id}`);
+                const circle = btn.querySelector('.radio-circle');
+                if (opt.id === optionId) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-crpe-600', 'bg-crpe-50');
+                    circle.classList.remove('border-slate-300');
+                    circle.classList.add('border-crpe-600', 'bg-crpe-600');
+                    circle.innerHTML = '<div class="w-2 h-2 rounded-full bg-white"></div>';
+                } else {
+                    btn.classList.remove('border-crpe-600', 'bg-crpe-50');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                    circle.classList.remove('border-crpe-600', 'bg-crpe-600');
+                    circle.classList.add('border-slate-300');
+                    circle.innerHTML = '';
+                }
+            });
+        }
+
+        function selectDraggable(dragId) {
+            if (state.hasAnswered) return;
+            if (Object.values(state.zoneAssignments).includes(dragId)) return;
+            if (state.selectedDraggableId === dragId) {
+                clearSelection();
+            } else {
+                state.selectedDraggableId = dragId;
+            }
+            document.getElementById('error-msg').classList.add('hidden');
+            updateAssociationUI();
+        }
+
+        function handleZoneClick(zoneId) {
+            if (state.hasAnswered) return;
+            if (state.zoneAssignments[zoneId]) {
+                const oldDragId = state.zoneAssignments[zoneId];
+                delete state.zoneAssignments[zoneId];
+                if (state.selectedDraggableId) {
+                    state.zoneAssignments[zoneId] = state.selectedDraggableId;
+                    clearSelection();
+                } else {
+                    state.selectedDraggableId = oldDragId;
+                }
+            } else if (state.selectedDraggableId) {
+                state.zoneAssignments[zoneId] = state.selectedDraggableId;
+                clearSelection();
+            }
+            updateAssociationUI();
+        }
+
+        function clearSelection() {
+            state.selectedDraggableId = null;
+        }
+
+        function updateAssociationUI() {
+            const q = quizData[state.currentQuestionIndex];
+            q.draggables.forEach(d => {
+                const el = document.getElementById(`drag-${d.id}`);
+                const isPlaced = Object.values(state.zoneAssignments).includes(d.id);
+                const isSelected = state.selectedDraggableId === d.id;
+
+                if (isPlaced) {
+                    el.classList.add('opacity-0', 'pointer-events-none');
+                    el.classList.remove('selected-item');
+                } else {
+                    el.classList.remove('opacity-0', 'pointer-events-none');
+                    if (isSelected) {
+                        el.classList.add('selected-item', 'bg-white');
+                        el.classList.remove('bg-slate-100');
+                    } else {
+                        el.classList.remove('selected-item', 'bg-white');
+                        el.classList.add('bg-slate-100');
+                    }
+                }
+            });
+
+            q.dropzones.forEach(z => {
+                const zoneEl = document.getElementById(`zone-${z.id}`);
+                const assignedDragId = state.zoneAssignments[z.id];
+
+                if (assignedDragId) {
+                    const dragData = q.draggables.find(d => d.id === assignedDragId);
+                    zoneEl.innerHTML = `<div draggable="true" ondragstart="handleDragStart(event, '${dragData.id}')" ondragend="handleDragEnd(event)" class="w-full h-full flex items-center justify-center text-slate-800 font-semibold cursor-grab">${dragData.text}</div>`;
+                    zoneEl.classList.add('bg-crpe-50', 'border-crpe-400');
+                    zoneEl.classList.remove('bg-slate-50', 'border-dashed', 'text-slate-400', 'drag-over');
+                } else {
+                    zoneEl.innerHTML = `Cliquez ou glissez ici`;
+                    zoneEl.classList.remove('bg-crpe-50', 'border-crpe-400', 'drag-over');
+                    zoneEl.classList.add('bg-slate-50', 'border-dashed', 'text-slate-400');
+                    if (state.selectedDraggableId) {
+                        zoneEl.classList.add('hover:border-crpe-500', 'hover:bg-crpe-50');
+                    } else {
+                        zoneEl.classList.remove('hover:border-crpe-500', 'hover:bg-crpe-50');
+                    }
+                }
+            });
+        }
+
+        // --- DRAG AND DROP HANDLERS ---
+        
+        function handleDragStart(e, dragId) {
+            if (state.hasAnswered) return;
+            state.draggedId = dragId;
+            e.dataTransfer.setData('text/plain', dragId);
+            e.dataTransfer.effectAllowed = 'move';
+            // Effet visuel transparent pendant le glissement
+            setTimeout(() => { if (e.target) e.target.classList.add('opacity-50'); }, 0);
+        }
+
+        function handleDragEnd(e) {
+            if (e.target) e.target.classList.remove('opacity-50');
+            state.draggedId = null;
+        }
+
+        function handleDragOver(e) {
+            if (state.hasAnswered) return;
+            e.preventDefault(); // Nécessaire pour autoriser le dépôt
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e, zoneId) {
+            if (state.hasAnswered) return;
+            e.preventDefault();
+            const zoneEl = document.getElementById(`zone-${zoneId}`);
+            if (zoneEl) zoneEl.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e, zoneId) {
+            if (state.hasAnswered) return;
+            const zoneEl = document.getElementById(`zone-${zoneId}`);
+            if (zoneEl && !zoneEl.contains(e.relatedTarget)) {
+                zoneEl.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e, zoneId) {
+            if (state.hasAnswered) return;
+            e.preventDefault();
+            const zoneEl = document.getElementById(`zone-${zoneId}`);
+            if (zoneEl) zoneEl.classList.remove('drag-over');
+
+            const dragId = e.dataTransfer.getData('text/plain') || state.draggedId;
+            if (!dragId) return;
+
+            // Retirer l'élément d'une éventuelle autre zone où il serait déjà placé
+            for (const [zId, dId] of Object.entries(state.zoneAssignments)) {
+                if (dId === dragId) {
+                    delete state.zoneAssignments[zId];
+                }
+            }
+
+            // Assigner à la nouvelle zone
+            state.zoneAssignments[zoneId] = dragId;
+            
+            clearSelection();
+            updateAssociationUI();
+        }
+
+        function selectTableRadio(rowId, value) {
+            if (state.hasAnswered) return;
+            state.tableAnswers[rowId] = value;
+            document.getElementById('error-msg').classList.add('hidden');
+        }
+
+        // --- VALIDATION & FEEDBACK ---
+
+        function validateAnswer() {
+            if (state.hasAnswered) return;
+
+            const q = quizData[state.currentQuestionIndex];
+            let isCorrect = false;
+
+            // Vérification de remplissage
+            if (q.type === 'mcq' && !state.selectedOptionId) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+            if (q.type === 'association' && Object.keys(state.zoneAssignments).length !== q.dropzones.length) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+            if (q.type === 'table_radio' && Object.keys(state.tableAnswers).length !== q.rows.length) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+
+            // Évaluation
+            state.hasAnswered = true;
+            document.getElementById('error-msg').classList.add('hidden');
+            document.getElementById('interaction-area').classList.add('disabled-interaction');
+            document.getElementById('btn-valider').classList.add('hidden');
+
+            if (q.type === 'mcq') {
+                const selectedOpt = q.options.find(o => o.id === state.selectedOptionId);
+                isCorrect = selectedOpt.correct;
+                
+                q.options.forEach(opt => {
+                    const btn = document.getElementById(`opt-${opt.id}`);
+                    if (opt.correct) {
+                        btn.classList.add('border-green-500', 'bg-green-50');
+                        btn.classList.remove('border-slate-200', 'border-crpe-600', 'bg-white', 'bg-crpe-50');
+                        btn.innerHTML += '<svg class="w-6 h-6 text-green-600 ml-auto absolute right-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+                    } else if (opt.id === state.selectedOptionId && !opt.correct) {
+                        btn.classList.add('border-red-500', 'bg-red-50');
+                        btn.classList.remove('border-crpe-600', 'bg-crpe-50');
+                        btn.innerHTML += '<svg class="w-6 h-6 text-red-600 ml-auto absolute right-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+                    }
+                    btn.classList.add('relative');
+                });
+
+            } else if (q.type === 'association') {
+                isCorrect = true;
+                q.dropzones.forEach(z => {
+                    const zoneEl = document.getElementById(`zone-${z.id}`);
+                    if (state.zoneAssignments[z.id] === z.expected) {
+                        zoneEl.classList.remove('border-crpe-400');
+                        zoneEl.classList.add('border-green-500', 'bg-green-100', 'text-green-800');
+                    } else {
+                        isCorrect = false;
+                        zoneEl.classList.remove('border-crpe-400');
+                        zoneEl.classList.add('border-red-500', 'bg-red-100', 'text-red-800', 'line-through');
+                        
+                        const correctDrag = q.draggables.find(d => d.id === z.expected);
+                        zoneEl.parentElement.innerHTML += `<div class="mt-2 text-xs font-semibold text-green-700 bg-green-50 px-2 py-1 rounded w-full text-center">Attendu : ${correctDrag.text}</div>`;
+                    }
+                });
+                
+            } else if (q.type === 'table_radio') {
+                isCorrect = true;
+                // Désactiver tous les boutons radio
+                document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = true);
+                
+                q.rows.forEach(row => {
+                    const tr = document.getElementById(`row-${row.id}`);
+                    const feedbackDiv = document.getElementById(`row-feedback-${row.id}`);
+                    const userAnswer = state.tableAnswers[row.id];
+                    
+                    feedbackDiv.classList.remove('hidden');
+                    
+                    if (userAnswer === row.expected) {
+                        tr.classList.remove('bg-white', 'bg-slate-50', 'hover:bg-slate-100');
+                        tr.classList.add('bg-green-50');
+                        feedbackDiv.innerHTML = '<span class="text-green-600">✓ Correct</span>';
+                    } else {
+                        isCorrect = false;
+                        tr.classList.remove('bg-white', 'bg-slate-50', 'hover:bg-slate-100');
+                        tr.classList.add('bg-red-50');
+                        feedbackDiv.innerHTML = `<span class="text-red-600">✗ Faux (attendu : ${row.expected.toUpperCase()})</span>`;
+                    }
+                });
+            }
+
+            if (isCorrect) state.score++;
+            showFeedback(isCorrect, q.feedback);
+        }
+
+        function showFeedback(isCorrect, feedbackData) {
+            const feedbackArea = document.getElementById('feedback-area');
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.classList.add('fade-in');
+            
+            const isLastQuestion = state.currentQuestionIndex === quizData.length - 1;
+            const btnText = isLastQuestion ? "Terminer l'entraînement" : "Question suivante";
+            const btnColor = isLastQuestion ? "bg-crpe-800 hover:bg-crpe-900" : "bg-crpe-600 hover:bg-crpe-700";
+
+            let icon, title, bgClass, borderClass, textClass;
+
+            if (isCorrect) {
+                icon = '<svg class="w-6 h-6 text-green-600 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                title = "Excellente réponse !";
+                bgClass = "bg-green-50";
+                borderClass = "border-green-200";
+                textClass = "text-green-800";
+            } else {
+                icon = '<svg class="w-6 h-6 text-red-600 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                title = "Oups, ce n'est pas tout à fait ça.";
+                bgClass = "bg-red-50";
+                borderClass = "border-red-200";
+                textClass = "text-red-800";
+            }
+
+            feedbackArea.className = `mt-6 p-6 rounded-lg border ${borderClass} ${bgClass} fade-in relative`;
+            
+            feedbackArea.innerHTML = `
+                <div class="flex items-start mb-4">
+                    ${icon}
+                    <div>
+                        <h4 class="text-lg font-bold ${textClass} mb-1">${title}</h4>
+                        <p class="text-slate-700 leading-relaxed">${feedbackData.correct}</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white/60 p-4 rounded-md border border-slate-200 mt-4 shadow-sm">
+                    <div class="flex items-center mb-1">
+                        <svg class="w-4 h-4 text-crpe-600 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"></path></svg>
+                        <h5 class="text-sm font-bold text-crpe-800 uppercase tracking-wider">Perspective Didactique / CRPE</h5>
+                    </div>
+                    <p class="text-sm text-slate-700">${feedbackData.didactic}</p>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="nextQuestion()" class="${btnColor} text-white font-semibold py-2 px-6 rounded shadow transition-all">
+                        ${btnText}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('score-text').innerText = `Score : ${state.score}/${state.currentQuestionIndex + 1}`;
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < quizData.length - 1) {
+                state.currentQuestionIndex++;
+                renderQuestion();
+                updateProgress();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            const total = quizData.length;
+            const percentage = Math.round((state.score / total) * 100);
+            document.getElementById('progress-container').classList.add('hidden');
+            
+            let message = "";
+            let color = "";
+            if (percentage === 100) {
+                message = "Parfait ! Vous maîtrisez parfaitement ces notions disciplinaires.";
+                color = "text-green-600";
+            } else if (percentage >= 50) {
+                message = "Bon travail. Quelques révisions vous permettront d'être totalement à l'aise.";
+                color = "text-crpe-600";
+            } else {
+                message = "Il reste des points à consolider sur les notions de systèmes automatisés et d'énergie.";
+                color = "text-amber-600";
+            }
+
+            container.innerHTML = `
+                <div class="p-10 text-center fade-in flex flex-col items-center justify-center min-h-[400px]">
+                    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                        <svg class="w-12 h-12 ${color}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">Entraînement terminé</h2>
+                    <p class="text-lg text-slate-600 mb-6">${message}</p>
+                    
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-8 w-full max-w-sm mx-auto">
+                        <p class="text-sm text-slate-500 uppercase tracking-wide font-semibold mb-1">Votre score final</p>
+                        <p class="text-4xl font-black ${color}">${state.score} / ${total}</p>
+                        <p class="text-sm text-slate-500 mt-2">${percentage}% de réussite</p>
+                    </div>
+
+                    <button onclick="location.reload()" class="bg-crpe-600 hover:bg-crpe-700 text-white font-semibold py-3 px-8 rounded-lg shadow-sm transition-all flex items-center mx-auto">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Recommencer l'exercice
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- INIT ---
+        window.onload = initApp;
+    </script>
+</body>
+</html>
